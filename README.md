@@ -1,34 +1,38 @@
-# Kalman Filter vs. CTRV-EKF: Motion Tracking and Performance Analysis
+# Kalman Filter-Based Target Tracking
 
 A Python-based target tracking project comparing a **Constant Velocity (CV) Kalman Filter** and a **Constant Turn Rate and Velocity (CTRV) Extended Kalman Filter (EKF)** under different motion and sensor conditions.
 
-The project investigates how linear and nonlinear motion models perform during straight-line movement, turning maneuvers, and temporary sensor outages. It also evaluates estimation accuracy, statistical reliability, computational performance, and memory requirements.
+The project investigates how motion models affect tracking accuracy, particularly during turning maneuvers and temporary sensor outages. It also evaluates computational performance, memory requirements, and statistical significance through repeated Monte Carlo experiments.
 
-## Project Objectives
+## 1. Project Overview
 
-- Implement a linear Constant Velocity Kalman Filter.
-- Implement a nonlinear CTRV Extended Kalman Filter.
-- Simulate different target motion profiles.
-- Evaluate filter performance under Gaussian measurement noise and sensor outages.
-- Compare estimation accuracy using RMSE, MAE, and maximum error.
-- Perform Monte Carlo experiments and paired statistical tests.
-- Measure computational execution time and persistent array memory usage.
+Two Kalman filtering approaches are implemented and compared:
 
-## Tracking Models
+- **Constant Velocity (CV) Kalman Filter:** Assumes constant velocity and uses a linear state-space model.
+- **CTRV-EKF:** Models motion with constant turn rate and velocity using a nonlinear state-space model and an Extended Kalman Filter.
 
-### 1. Constant Velocity Kalman Filter
+The objective is to investigate the strengths and limitations of each approach under different tracking scenarios.
 
-The linear filter uses the state vector:
+## 2. State-Space Models
+
+### Constant Velocity Kalman Filter
+
+The state vector is defined as:
 
 \[
 x = [p_x,\ p_y,\ v_x,\ v_y]^T
 \]
 
-It assumes constant velocity between consecutive time steps and uses a linear state transition model.
+Where:
 
-### 2. CTRV Extended Kalman Filter
+- \(p_x, p_y\): Position coordinates
+- \(v_x, v_y\): Velocity components
 
-The nonlinear filter uses the state vector:
+The filter uses a constant velocity motion model with a linear state transition matrix.
+
+### CTRV Extended Kalman Filter
+
+The CTRV state vector is defined as:
 
 \[
 x = [p_x,\ p_y,\ v,\ \theta,\ \omega]^T
@@ -36,131 +40,157 @@ x = [p_x,\ p_y,\ v,\ \theta,\ \omega]^T
 
 Where:
 
-- \(p_x, p_y\): Position
+- \(p_x, p_y\): Position coordinates
 - \(v\): Speed
 - \(\theta\): Heading angle
 - \(\omega\): Turn rate
 
-The EKF uses a nonlinear CTRV motion model and its Jacobian to propagate state uncertainty.
+The nonlinear motion model is linearized using the Jacobian matrix during the EKF prediction step.
 
-Both filters use position measurements and the Joseph form of covariance update.
+Both filters use position measurements and the same measurement noise covariance.
 
-## Experimental Setup
+## 3. Simulation Setup
 
 The simulation uses the following parameters:
 
 | Parameter | Value |
 |---|---:|
 | Time step | 0.1 s |
-| Number of steps | 200 |
+| Number of simulation steps | 200 |
 | Initial position | (0, 0) m |
 | Initial velocity | (20, 0) m/s |
 | Measurement noise standard deviation | 3 m |
 | Turn rate | 0.2 rad/s |
-| Turn interval | Steps 100–140 |
-| Sensor outage interval | Steps 80–99 |
+| Turn start step | 100 |
+| Turn end step | 140 |
+| Sensor outage start step | 80 |
+| Sensor outage end step | 100 |
 | Monte Carlo repetitions | 30 |
 
-Measurement noise is modeled as independent Gaussian noise in the x and y coordinates.
+The same initial speed and direction information is provided to both filters. This is a simulation assumption and should be considered when interpreting the results.
 
-### Test Scenarios
+## 4. Test Scenarios
 
-**Scenario A – Straight-Line Motion**
+Three scenarios are evaluated.
 
-The target moves with constant velocity. This scenario evaluates performance when the linear motion assumption is appropriate.
+### Scenario A: Straight-Line Motion
 
-**Scenario B – Turning Motion**
+The target moves with constant velocity.
 
-The target performs a constant-turn-rate maneuver. This scenario evaluates the ability of the filters to track nonlinear motion.
+This scenario evaluates the performance of both filters when the Constant Velocity model matches the target motion.
 
-**Scenario C – Sensor Outage**
+### Scenario B: Turning Motion
 
-The target follows the turning trajectory, while position measurements are unavailable for 20 consecutive steps immediately before the turn.
+The target performs a turning maneuver with a constant turn rate.
 
-During missing measurements, the filters perform prediction without measurement correction.
+This scenario evaluates the ability of the CTRV-EKF to represent nonlinear turning motion compared with the linear Constant Velocity model.
 
-## Evaluation Metrics
+### Scenario C: Sensor Outage
 
-The filters are evaluated using:
+The target follows the turning trajectory while position measurements are temporarily unavailable.
+
+The sensor outage occurs between simulation steps 80 and 99, immediately before the turning maneuver.
+
+This scenario evaluates how both filters behave when measurements are temporarily missing.
+
+## 5. Evaluation Metrics
+
+The filters are evaluated using the following metrics:
 
 - Root Mean Square Error (RMSE)
 - Mean Absolute Error (MAE)
 - Maximum Position Error
-- Monte Carlo mean and standard deviation
-- Paired statistical comparisons
-- Average, median, and 95th-percentile execution time
-- Persistent NumPy array memory footprint
+- Monte Carlo mean RMSE
+- Monte Carlo standard deviation
+- Average execution time per filter step
+- 95th percentile execution time
+- Estimated NumPy array memory usage
 
-Statistical analysis includes paired t-tests, Wilcoxon signed-rank tests, Shapiro-Wilk normality tests, confidence intervals, and Cohen's dz effect size.
+Statistical analysis includes:
 
-## Monte Carlo Results
+- Paired t-test
+- Wilcoxon signed-rank test
+- Shapiro-Wilk normality test
+- 95% confidence intervals
+- Cohen's dz effect size
 
-Results from 30 paired experiments:
+The statistical tests are used to evaluate the differences between the two filters across repeated experiments.
 
-| Scenario | CV Mean RMSE (m) | CTRV-EKF Mean RMSE (m) | CTRV-EKF Improvement |
+## 6. Monte Carlo Results
+
+Each scenario is evaluated using 30 independent experiments.
+
+The following table presents the mean RMSE results.
+
+| Scenario | CV Kalman RMSE (m) | CTRV-EKF RMSE (m) | CTRV Improvement |
 |---|---:|---:|---:|
-| Straight motion | 1.2474 | 2.2852 | -83.20% |
-| Turning motion | 5.6210 | 2.2981 | 59.12% |
-| Sensor outage | 5.6122 | 3.8070 | 32.16% |
-
-A negative improvement indicates that CTRV-EKF performs worse than the CV filter.
+| A - Straight Motion | 1.2474 | 2.2852 | -83.20% |
+| B - Turning Motion | 5.6210 | 2.2981 | 59.12% |
+| C - Sensor Outage | 5.6122 | 3.8070 | 32.16% |
 
 ### Interpretation
 
-- **Straight motion:** The linear CV filter performs better because its motion assumption matches the target trajectory.
-- **Turning motion:** CTRV-EKF achieves substantially lower RMSE because it explicitly models turning motion.
-- **Sensor outage:** CTRV-EKF achieves a lower average RMSE, but its results show considerably higher run-to-run variability.
+- **Scenario A:** The Constant Velocity filter performs better because its motion model matches the target trajectory.
+- **Scenario B:** The CTRV-EKF achieves lower RMSE because its motion model represents turning behavior more effectively.
+- **Scenario C:** The CTRV-EKF achieves lower mean RMSE, but its results show considerably higher run-to-run variability.
 
-These findings demonstrate that filter performance depends strongly on the motion model and operating conditions. Neither filter is universally superior.
+These results indicate that filter performance depends on the target motion model and measurement conditions. The CTRV-EKF is not universally superior to the Constant Velocity filter.
 
-## Results and Visualizations
+## 7. Result Visualizations
 
-The following figures are generated by the main experiment script.
+### Monte Carlo Comparison
 
-### Monte Carlo RMSE Comparison
+Mean RMSE comparison across the three scenarios.
 
-![Monte Carlo RMSE Comparison](results/monte_carlo_karsilastirma.png)
+![Monte Carlo Comparison](results/monte_carlo_karsilastirma.png)
 
 ### Monte Carlo Standard Deviation
+
+Comparison of RMSE variability across repeated experiments.
 
 ![Monte Carlo Standard Deviation](results/monte_carlo_standart_sapma.png)
 
 ### Scenario-Based Filter Comparison
 
-![Scenario-Based Filter Comparison](results/filtre_senaryo_karsilastirma.png)
+Comparison of filter performance under different motion and sensor conditions.
 
-## Computational Performance
+![Filter Scenario Comparison](results/filtre_senaryo_karsilastirma.png)
+
+Additional analysis figures are available in the `results/` directory.
+
+## 8. Computational Performance
 
 Execution time is measured using Python's `time.perf_counter_ns()`.
 
-The benchmark uses:
+The measurements include filter prediction and measurement correction operations, excluding initialization and data generation.
 
-- 5 warm-up repetitions
-- 50 measurement repetitions
-- Per-step prediction and correction timing
-- Average, median, p95, and maximum execution time
+The experiments use warm-up iterations followed by repeated timing measurements.
 
-The measurements indicate that CTRV-EKF requires more computation per step than the linear CV filter.
+The CTRV-EKF requires more computation per step than the Constant Velocity filter due to its nonlinear motion model and Jacobian calculations.
 
-These results represent a desktop Python microbenchmark. They should not be interpreted as proof of real-time performance on an embedded target.
+These measurements represent execution performance on a desktop Python environment. They do not constitute embedded hardware benchmarks.
 
-## Memory Analysis
+## 9. Memory Usage
 
-Persistent NumPy array storage:
+The estimated NumPy array memory requirements are:
 
-| Filter | Array Memory |
+| Filter | NumPy Array Memory |
 |---|---:|
 | Constant Velocity Kalman Filter | 640 bytes |
 | CTRV-EKF | 752 bytes |
 
-The CTRV-EKF uses approximately 17.5% more persistent NumPy array memory.
+The CTRV-EKF uses approximately 17.5% more NumPy array memory.
 
-This calculation includes the raw storage of persistent arrays only. Python object overhead, temporary arrays, interpreter memory, and imported libraries are excluded.
+These values represent the memory occupied by the measured NumPy arrays. They do not include Python object overhead, temporary arrays, interpreter memory, or external library memory.
 
-## Project Structure
+## 10. Project Structure
 
 ```text
 tracking-kalman/
+│
+├── README.md
+├── requirements.txt
+├── .gitignore
 │
 ├── docs/
 │   └── notlar.md
@@ -174,64 +204,83 @@ tracking-kalman/
 │   ├── filtre_karsilastirma.png
 │   ├── filtre_senaryo_karsilastirma.png
 │   ├── kalman_senaryo_karsilastirma.png
-│   └── monte_carlo_karsilastirma.png
+│   ├── monte_carlo_karsilastirma.png
+│   └── monte_carlo_standart_sapma.png
 │
-├── src/
-│   ├── kalman_ctrv.py
-│   ├── kalman_sabit_hiz.py
-│   ├── metrics.py
-│   ├── parametreler.py
-│   ├── run_experiments.py
-│   ├── sensor.py
-│   ├── simulation.py
-│   ├── test_ctrv_analiz.py
-│   ├── test_ctrv_q_analizi.py
-│   ├── test_monte_carlo.py
-│   ├── test_sensor.py
-│   └── test_simulation.py
-│
-├── .gitignore
-├── README.md
-└── requirements.txt
+└── src/
+    ├── kalman_ctrv.py
+    ├── kalman_sabit_hiz.py
+    ├── metrics.py
+    ├── parametreler.py
+    ├── run_experiments.py
+    ├── sensor.py
+    ├── simulation.py
+    ├── test_ctrv_analiz.py
+    ├── test_ctrv_q_analizi.py
+    ├── test_monte_carlo.py
+    ├── test_sensor.py
+    ├── test_simulation.py
+    │
+    └── results/
+        ├── ctrv_analiz.png
+        ├── filtre_senaryo_karsilastirma.png
+        ├── monte_carlo_karsilastirma.png
+        └── monte_carlo_standart_sapma.png
 ```
 
-## Installation
+## 11. Installation and Usage
 
-Clone the repository:
+### Clone the Repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/yunusemrebututaki/tracking-kalman.git
 cd tracking-kalman
 ```
 
-Install dependencies:
+### Install Dependencies
 
 ```bash
 py -m pip install -r requirements.txt
 ```
 
-## Running the Experiments
-
-Run the main experiment script from the project root:
+### Run the Experiments
 
 ```bash
 cd src
 py run_experiments.py
 ```
 
-Generated figures are saved in the `src/results/` directory.
+The experiment script executes the tracking simulations, evaluates both filters, and generates result visualizations.
 
-## Limitations
+### Run Individual Analysis Scripts
 
-- Experiments are based on synthetic target trajectories rather than real sensor datasets.
-- Initial speed and heading are assumed to be known by both filters.
-- The results are conditional on the selected simulation parameters and motion profiles.
-- The CTRV process-noise covariance is empirically selected; it is not claimed to be globally optimal.
-- Sensor outage occurs immediately before the turning maneuver, not during the turn.
-- Desktop execution-time measurements do not establish embedded hardware performance.
-- Memory estimates cover persistent NumPy array payloads rather than total application memory.
+For additional analyses:
 
-## Technologies
+```bash
+py test_ctrv_analiz.py
+py test_ctrv_q_analizi.py
+py test_monte_carlo.py
+py test_sensor.py
+py test_simulation.py
+```
+
+Run these commands from the `src` directory.
+
+## 12. Limitations
+
+The project has several limitations:
+
+- The experiments use predefined simulated trajectories rather than real-world tracking data.
+- The initial speed and direction are assumed to be known.
+- The process noise parameters are selected empirically.
+- The CTRV-EKF performance depends on the selected process noise covariance.
+- The sensor outage is simulated and does not represent every possible real sensor failure.
+- Computational performance is evaluated on a desktop Python environment rather than embedded hardware.
+- The results are based on a limited set of motion scenarios and simulation parameters.
+
+Therefore, the results should be interpreted within the scope of the implemented simulation environment.
+
+## 13. Technologies
 
 - Python
 - NumPy
@@ -242,6 +291,6 @@ Generated figures are saved in the `src/results/` directory.
 - Monte Carlo Simulation
 - Statistical Analysis
 
-## License
+## 14. License
 
-License information will be added before public release.
+No license has been specified for this repository yet.
