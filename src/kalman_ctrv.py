@@ -1,6 +1,6 @@
 import numpy as np
 
-from parametreler import dt, sensor_hatasi, baslangic_hiz
+from parameters import dt, sensor_hatasi, baslangic_hiz
 
 
 class KalmanCTRV:

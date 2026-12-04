@@ -1,10 +1,11 @@
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 
 from simulation import senaryo_b
 from sensor import sensor_olcumu
 from kalman_ctrv import KalmanCTRV
-from parametreler import (
+from parameters import (
     dt,
     donus_baslangic_adimi,
     donus_bitis_adimi,
@@ -205,8 +206,12 @@ axes[1].legend()
 
 plt.tight_layout()
 
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+results_dir = os.path.join(project_root, "results")
+os.makedirs(results_dir, exist_ok=True)
+
 plt.savefig(
-    "results/ctrv_analiz.png",
+    os.path.join(results_dir, "ctrv_analysis.png"),
     dpi=300
 )
 

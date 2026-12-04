@@ -4,7 +4,7 @@ from simulation import senaryo_b
 from sensor import sensor_olcumu
 from kalman_ctrv import KalmanCTRV
 from metrics import metrikleri_hesapla
-from parametreler import (
+from parameters import (
     donus_baslangic_adimi,
     donus_bitis_adimi,
     donus_hizi

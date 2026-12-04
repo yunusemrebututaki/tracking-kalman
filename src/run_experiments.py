@@ -7,10 +7,10 @@ from scipy import stats
 
 from simulation import senaryo_a, senaryo_b, senaryo_c
 from sensor import sensor_olcumu
-from kalman_sabit_hiz import KalmanFilter
+from kalman_constant_velocity import KalmanFilter
 from kalman_ctrv import KalmanCTRV
 
-from parametreler import (
+from parameters import (
     sensor_hatasi,
     baslangic_hiz,
     kaybolma_baslangic,
@@ -28,7 +28,9 @@ RASTGELE_TOHUM = 42
 PERFORMANS_ISINMA = 5
 PERFORMANS_TEKRAR = 50
 
-os.makedirs("results", exist_ok=True)
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
+os.makedirs(RESULTS_DIR, exist_ok=True)
 
 
 # ==================================================
@@ -534,7 +536,7 @@ plt.suptitle("Kalman Filtreleri - Senaryo Karşılaştırması")
 plt.tight_layout()
 
 plt.savefig(
-    "results/filtre_senaryo_karsilastirma.png",
+    os.path.join(RESULTS_DIR, "filter_scenario_comparison.png"),
     dpi=300
 )
 
@@ -589,7 +591,7 @@ ax.legend()
 plt.tight_layout()
 
 plt.savefig(
-    "results/monte_carlo_karsilastirma.png",
+    os.path.join(RESULTS_DIR, "monte_carlo_comparison.png"),
     dpi=300
 )
 
@@ -648,7 +650,7 @@ ax.legend()
 plt.tight_layout()
 
 plt.savefig(
-    "results/monte_carlo_standart_sapma.png",
+    os.path.join(RESULTS_DIR, "monte_carlo_standard_deviation.png"),
     dpi=300
 )
 
@@ -661,6 +663,6 @@ plt.close()
 
 print("\n\nDENEYLER TAMAMLANDI.")
 print("Grafikler results klasörüne kaydedildi.")
-print("1. filtre_senaryo_karsilastirma.png")
-print("2. monte_carlo_karsilastirma.png")
-print("3. monte_carlo_standart_sapma.png")
+print("1. filter_scenario_comparison.png")
+print("2. monte_carlo_comparison.png")
+print("3. monte_carlo_standard_deviation.png")

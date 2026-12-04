@@ -3,7 +3,7 @@ import numpy as np
 from simulation import senaryo_a, senaryo_b, senaryo_c
 from kalman_ctrv import KalmanCTRV
 
-from parametreler import (
+from parameters import (
     sensor_hatasi,
     kaybolma_baslangic,
     kaybolma_bitis

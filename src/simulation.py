@@ -1,6 +1,6 @@
 import numpy as np
 
-from parametreler import (
+from parameters import (
     dt,
     adim_sayisi,
     baslangic_konum,

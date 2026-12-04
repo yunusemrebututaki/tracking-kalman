@@ -1,6 +1,6 @@
 import numpy as np
 
-from parametreler import (
+from parameters import (
     sensor_hatasi,
     kaybolma_baslangic,
     kaybolma_bitis,
